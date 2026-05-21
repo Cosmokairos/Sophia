@@ -1,0 +1,1921 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pack Maestro Literario · SoulByte</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ─────────────────────────  TOKENS  ───────────────────────── */
+  :root {
+    /* Palette */
+    --ivory:        #FAF7F0;
+    --ivory-soft:   #F6F2E8;
+    --marfil:       #F4E8D0;
+    --warm-grey:    #F6F4F0;
+    --paper-line:   #E9E1CF;
+    --blue-deep:    #0B3A4A;
+    --blue-night:   #123849;
+    --turquoise:    #00BFA6;
+    --turquoise-d:  #008C8C;
+    --turquoise-mist:#9FD9D0;
+    --champagne:    #C8A96A;
+    --champagne-l:  #DCC58F;
+    --beige:        #D8C4A0;
+    --graphite:     #2F3640;
+    --graphite-soft:#4A525C;
+    --mute:         #7A7468;
+
+    /* Type scale (A4 portrait, 1240 wide) */
+    --serif: "Cormorant Garamond", "Libre Caslon Text", Georgia, serif;
+    --sans:  "Inter", "Helvetica Neue", Arial, sans-serif;
+
+    --type-display: 116px;
+    --type-hero:    92px;
+    --type-title:   62px;
+    --type-sub:     34px;
+    --type-lead:    28px;
+    --type-body:    22px;
+    --type-small:   18px;
+    --type-eyebrow: 14px;
+    --type-folio:   16px;
+
+    /* Spacing */
+    --pad-x:        130px;
+    --pad-top:      120px;
+    --pad-bottom:   110px;
+    --gap-title:    44px;
+    --gap-item:     28px;
+  }
+
+  /* ─────────────────────────  RESET  ───────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0a0a0a; }
+  body { font-family: var(--sans); color: var(--graphite); }
+
+  deck-stage { background: #0a0a0a; }
+  deck-stage:not(:defined) { visibility: hidden; }
+
+  /* Common slide canvas */
+  .page {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--ivory);
+    color: var(--graphite);
+    overflow: hidden;
+    font-family: var(--sans);
+    font-weight: 400;
+    isolation: isolate;
+  }
+
+  /* Soft paper texture (very subtle radial wash) */
+  .page::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 80% at 18% 0%, rgba(244, 232, 208, 0.55), transparent 55%),
+      radial-gradient(90% 70% at 100% 100%, rgba(159, 217, 208, 0.18), transparent 60%),
+      radial-gradient(140% 90% at 50% 50%, rgba(255,255,255,0) 0%, rgba(0,0,0,0.025) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .page > * { position: relative; z-index: 1; }
+
+  /* Page chrome — header bar + folio */
+  .chrome-top {
+    position: absolute;
+    top: 56px; left: var(--pad-x); right: var(--pad-x);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--sans);
+    font-size: var(--type-eyebrow);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--mute);
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .chrome-top .brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chrome-top .mark {
+    width: 9px; height: 9px;
+    background: var(--turquoise);
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px rgba(0, 191, 166, 0.12);
+    flex: none;
+  }
+  .chrome-bottom {
+    position: absolute;
+    left: var(--pad-x); right: var(--pad-x); bottom: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--sans);
+    font-size: var(--type-folio);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--mute);
+    z-index: 2;
+  }
+  .chrome-bottom .folio { font-variant-numeric: tabular-nums; }
+  .chrome-bottom .rule {
+    flex: 1;
+    height: 1px;
+    margin: 0 28px;
+    background: linear-gradient(to right, transparent, var(--paper-line) 30%, var(--paper-line) 70%, transparent);
+  }
+
+  /* Type primitives */
+  .serif { font-family: var(--serif); font-weight: 400; }
+  .sans  { font-family: var(--sans); }
+  .display {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: var(--type-display);
+    line-height: 0.96;
+    letter-spacing: -0.012em;
+    color: var(--blue-deep);
+  }
+  .hero {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: var(--type-hero);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    color: var(--blue-deep);
+  }
+  h1.title, .title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: var(--type-title);
+    line-height: 1.08;
+    letter-spacing: -0.005em;
+    color: var(--blue-deep);
+    margin: 0;
+  }
+  .subtitle {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--type-sub);
+    line-height: 1.25;
+    color: var(--blue-night);
+    margin: 0;
+  }
+  .lead {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: var(--type-lead);
+    line-height: 1.45;
+    color: var(--graphite);
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+  .body {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: var(--type-body);
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    margin: 0;
+  }
+  .small {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: var(--type-small);
+    line-height: 1.55;
+    color: var(--graphite-soft);
+    margin: 0;
+  }
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: var(--type-eyebrow);
+    font-weight: 500;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: var(--turquoise-d);
+    margin: 0;
+  }
+
+  /* Accent helpers */
+  .tq { color: var(--turquoise-d); }
+  .blue { color: var(--blue-deep); }
+  .gold { color: var(--champagne); }
+  .italic { font-style: italic; }
+  .lite { font-weight: 300; }
+  .key { color: var(--turquoise-d); font-style: italic; font-weight: 400; }
+  .keyblue { color: var(--blue-deep); font-style: italic; font-weight: 500; }
+
+  /* Decorative hairline */
+  .hairline {
+    display: inline-block;
+    width: 64px;
+    height: 1px;
+    background: var(--turquoise);
+    vertical-align: middle;
+    transform-origin: left center;
+  }
+  .hairline.long { width: 180px; }
+
+  /* Page layout helpers */
+  .stack > * + * { margin-top: var(--gap-item); }
+  .stack-tight > * + * { margin-top: 18px; }
+  .stack-loose > * + * { margin-top: 40px; }
+
+  .col {
+    position: absolute;
+    left: var(--pad-x);
+    right: var(--pad-x);
+  }
+
+  /* ── Reveal animation: active slide ─────────────────────── */
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity 1100ms ease-out, transform 1100ms ease-out; }
+  section[data-deck-active] .reveal { opacity: 1; transform: none; }
+  section[data-deck-active] .reveal.d1 { transition-delay: 120ms; }
+  section[data-deck-active] .reveal.d2 { transition-delay: 280ms; }
+  section[data-deck-active] .reveal.d3 { transition-delay: 460ms; }
+  section[data-deck-active] .reveal.d4 { transition-delay: 660ms; }
+  section[data-deck-active] .reveal.d5 { transition-delay: 880ms; }
+  section[data-deck-active] .reveal.d6 { transition-delay: 1100ms; }
+
+  /* Hairline draw */
+  .draw { transform: scaleX(0); transform-origin: left center; transition: transform 1400ms cubic-bezier(.2,.7,.2,1); }
+  section[data-deck-active] .draw { transform: scaleX(1); transition-delay: 480ms; }
+
+  /* Ambient drifting motes */
+  .motes { position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 1600ms ease; }
+  section[data-deck-active] .motes { opacity: 1; }
+  .motes span {
+    position: absolute;
+    width: 3px; height: 3px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,191,166,0.55), rgba(0,191,166,0) 70%);
+    animation: drift 18s linear infinite;
+    opacity: 0;
+  }
+  .motes span.g { background: radial-gradient(circle, rgba(200,169,106,0.55), rgba(200,169,106,0) 70%); }
+  .motes span.b { background: radial-gradient(circle, rgba(11,58,74,0.35), rgba(11,58,74,0) 70%); }
+  @keyframes drift {
+    0%   { transform: translate3d(0,0,0) scale(0.8); opacity: 0; }
+    15%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translate3d(40px,-220px,0) scale(1.2); opacity: 0; }
+  }
+
+  /* Halo pulse */
+  .halo {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,191,166,0.18), rgba(0,191,166,0) 65%);
+    filter: blur(2px);
+    pointer-events: none;
+    animation: halo-breathe 9s ease-in-out infinite;
+  }
+  .halo.gold { background: radial-gradient(circle, rgba(200,169,106,0.22), rgba(200,169,106,0) 65%); }
+  .halo.blue { background: radial-gradient(circle, rgba(11,58,74,0.18), rgba(11,58,74,0) 65%); }
+  @keyframes halo-breathe {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50%      { transform: scale(1.08); opacity: 1; }
+  }
+
+  /* ──────────────────  PAGE 1 · COVER  ────────────────── */
+  .cover {
+    background:
+      radial-gradient(70% 50% at 50% 32%, rgba(244, 232, 208, 0.85), transparent 70%),
+      radial-gradient(60% 50% at 50% 100%, rgba(159, 217, 208, 0.25), transparent 70%),
+      linear-gradient(180deg, #FBF8F1 0%, #F6EFDF 100%);
+  }
+  .cover .logo-wrap {
+    position: absolute;
+    top: 130px; left: 50%; transform: translateX(-50%);
+    text-align: center;
+  }
+  .cover .logo-wrap img { height: 64px; width: auto; display: block; opacity: 0.95; }
+  .cover .arc {
+    position: absolute;
+    top: 470px; left: 50%; transform: translateX(-50%);
+    width: 520px; height: 520px;
+    border: 1px solid rgba(0, 140, 140, 0.28);
+    border-radius: 50%;
+    opacity: 0.7;
+  }
+  .cover .arc.inner {
+    width: 360px; height: 360px;
+    top: 550px;
+    border-color: rgba(200, 169, 106, 0.35);
+  }
+  .cover .arc.outer {
+    width: 740px; height: 740px;
+    top: 360px;
+    border-color: rgba(11, 58, 74, 0.10);
+  }
+  .cover .center {
+    position: absolute;
+    left: 0; right: 0;
+    top: 600px;
+    text-align: center;
+    padding: 0 80px;
+  }
+  .cover .eyebrow-cover {
+    font-size: 15px;
+    letter-spacing: 0.5em;
+    color: var(--turquoise-d);
+    text-transform: uppercase;
+    margin-bottom: 56px;
+  }
+  .cover .title-cover {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 108px;
+    line-height: 0.94;
+    letter-spacing: -0.015em;
+    color: var(--blue-deep);
+  }
+  .cover .title-cover .it {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--blue-night);
+  }
+  .cover .subtitle-cover {
+    margin-top: 56px;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 26px;
+    line-height: 1.5;
+    color: var(--graphite);
+    max-width: 720px;
+    margin-left: auto; margin-right: auto;
+  }
+  .cover .quote {
+    position: absolute;
+    bottom: 200px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 30px;
+    color: var(--turquoise-d);
+    letter-spacing: 0.005em;
+  }
+  .cover .footer-line {
+    position: absolute;
+    bottom: 90px; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 1px;
+    background: var(--champagne);
+    opacity: 0.6;
+  }
+  .cover .footer-text {
+    position: absolute;
+    bottom: 56px; left: 0; right: 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  /* Cover flame motif — abstract SoulByte 'O' echo */
+  .flame {
+    position: absolute;
+    top: 360px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 200px;
+    opacity: 0.88;
+  }
+  .flame svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .flame .glow {
+    position: absolute; inset: -60px;
+    background: radial-gradient(circle at 50% 55%, rgba(0,191,166,0.32), rgba(0,191,166,0) 60%);
+    filter: blur(8px);
+    animation: halo-breathe 7s ease-in-out infinite;
+  }
+  .flame path { stroke-dasharray: 600; stroke-dashoffset: 600; animation: ink-draw 3.6s ease-out 0.3s forwards; }
+  @keyframes ink-draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* ──────────────────  PAGE 2 · MANIFIESTO  ────────────────── */
+  .page-manifest .content {
+    position: absolute;
+    top: 280px;
+    left: var(--pad-x);
+    right: var(--pad-x);
+  }
+  .page-manifest .marker {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--turquoise-d);
+    font-style: italic;
+    margin-bottom: 28px;
+    letter-spacing: 0.02em;
+  }
+  .page-manifest h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 78px;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    color: var(--blue-deep);
+    margin: 0 0 64px 0;
+    max-width: 880px;
+  }
+  .page-manifest h1 em {
+    font-style: italic;
+    color: var(--turquoise-d);
+    font-weight: 400;
+  }
+  .manifest-lines {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 36px;
+    line-height: 1.55;
+    color: var(--blue-night);
+    max-width: 820px;
+  }
+  .manifest-lines p { margin: 0 0 8px 0; }
+  .manifest-lines .lead-line {
+    font-style: italic;
+    color: var(--turquoise-d);
+    font-weight: 400;
+  }
+  .manifest-coda {
+    margin-top: 64px;
+    font-family: var(--sans);
+    font-size: 22px;
+    line-height: 1.65;
+    font-weight: 300;
+    color: var(--graphite);
+    max-width: 660px;
+    border-top: 1px solid var(--paper-line);
+    padding-top: 32px;
+  }
+  .page-manifest .ornament {
+    position: absolute;
+    bottom: 140px; right: var(--pad-x);
+    width: 200px; height: 1px;
+    background: var(--champagne);
+    opacity: 0.6;
+  }
+  .page-manifest .ornament::before {
+    content: ""; position: absolute;
+    right: -5px; top: -4px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--champagne);
+  }
+
+  /* ──────────────────  PAGE 3 · FILOSOFÍA  ────────────────── */
+  .page-phil .content {
+    position: absolute;
+    top: 240px;
+    left: var(--pad-x); right: var(--pad-x);
+  }
+  .page-phil h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 88px;
+    line-height: 1.0;
+    letter-spacing: -0.012em;
+    color: var(--blue-deep);
+    margin: 0;
+    max-width: 800px;
+  }
+  .page-phil h1 em { font-style: italic; color: var(--turquoise-d); font-weight: 400; }
+  .page-phil .principles {
+    margin-top: 72px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .page-phil .principle {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    align-items: center;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--paper-line);
+    column-gap: 24px;
+  }
+  .page-phil .principle:first-child { border-top: 1px solid var(--paper-line); }
+  .page-phil .principle .n {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 28px;
+    color: var(--turquoise-d);
+    font-weight: 400;
+  }
+  .page-phil .principle .text {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 34px;
+    color: var(--blue-night);
+    line-height: 1.35;
+  }
+  .page-phil .principle .text strong { font-weight: 500; color: var(--blue-deep); font-style: normal; }
+  .page-phil .footnote {
+    margin-top: 64px;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    max-width: 800px;
+  }
+  .page-phil .footnote em { color: var(--turquoise-d); font-style: italic; font-weight: 400; }
+
+  /* ──────────────────  PAGE 4 · PARA QUIÉN  ────────────────── */
+  .page-who .content {
+    position: absolute;
+    top: 240px; left: var(--pad-x); right: var(--pad-x);
+  }
+  .page-who h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 72px;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    color: var(--blue-deep);
+    margin: 0;
+    max-width: 920px;
+  }
+  .page-who h1 em { font-style: italic; color: var(--turquoise-d); font-weight: 400; }
+  .page-who .intro {
+    margin-top: 56px;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 24px;
+    line-height: 1.6;
+    color: var(--graphite);
+    max-width: 820px;
+  }
+  .page-who .intro p + p { margin-top: 18px; }
+  .page-who .roster {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 60px;
+  }
+  .page-who .item {
+    padding: 22px 0;
+    border-top: 1px solid var(--paper-line);
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    align-items: start;
+    gap: 14px;
+  }
+  .page-who .item .dot {
+    margin-top: 14px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--turquoise);
+    box-shadow: 0 0 0 4px rgba(0, 191, 166, 0.12);
+  }
+  .page-who .item .label {
+    font-family: var(--serif);
+    font-size: 24px;
+    line-height: 1.35;
+    color: var(--blue-night);
+    font-weight: 400;
+  }
+  .page-who .item .label em { color: var(--turquoise-d); font-style: italic; }
+
+  /* ──────────────────  PAGE 5 · RECORRIDO  ────────────────── */
+  .page-journey .content {
+    position: absolute;
+    top: 220px; left: var(--pad-x); right: var(--pad-x);
+  }
+  .page-journey h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 72px;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    color: var(--blue-deep);
+    margin: 0;
+    max-width: 880px;
+  }
+  .page-journey h1 em { font-style: italic; color: var(--turquoise-d); font-weight: 400; }
+  .page-journey .intro {
+    margin-top: 36px;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    max-width: 760px;
+  }
+  .journey-map {
+    margin-top: 64px;
+    position: relative;
+  }
+  .journey-line {
+    position: absolute;
+    left: 60px; top: 32px; bottom: 32px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--turquoise) 0%, var(--turquoise-d) 50%, var(--champagne) 100%);
+    opacity: 0.55;
+  }
+  .journey-line::before, .journey-line::after {
+    content: ""; position: absolute; left: -3px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--turquoise);
+  }
+  .journey-line::before { top: -4px; }
+  .journey-line::after  { bottom: -4px; background: var(--champagne); }
+  .journey-node {
+    position: relative;
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+    padding: 30px 0;
+    gap: 28px;
+  }
+  .journey-node .node {
+    position: relative;
+    width: 120px;
+    display: flex; align-items: center;
+  }
+  .journey-node .ring {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--ivory);
+    border: 1px solid var(--turquoise);
+    display: grid; place-items: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 28px;
+    color: var(--turquoise-d);
+    font-weight: 400;
+    margin-left: 28px;
+    box-shadow: 0 0 0 8px rgba(250, 247, 240, 1), 0 0 0 9px rgba(0,191,166,0.12);
+    position: relative; z-index: 2;
+  }
+  .journey-node .body-block {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .journey-node .phase-name {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 34px;
+    color: var(--blue-deep);
+    line-height: 1.1;
+  }
+  .journey-node .phase-desc {
+    font-family: var(--sans);
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--graphite-soft);
+    max-width: 600px;
+  }
+  .journey-node .hours {
+    font-family: var(--sans);
+    font-size: 14px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--champagne);
+    font-weight: 500;
+  }
+
+  /* ──────────────────  PHASE PAGES (6,7,8,9) ────────────────── */
+  .page-phase .content {
+    position: absolute;
+    top: 220px; left: var(--pad-x); right: var(--pad-x);
+  }
+  .page-phase .phase-eyebrow {
+    display: flex; align-items: center; gap: 22px;
+    font-family: var(--sans);
+    font-size: 14px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--turquoise-d);
+    font-weight: 500;
+  }
+  .page-phase .phase-eyebrow .num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 30px;
+    color: var(--champagne);
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 400;
+  }
+  .page-phase .phase-eyebrow .hours-inline {
+    margin-left: auto;
+    display: flex; align-items: baseline; gap: 12px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 28px;
+    color: var(--champagne);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .page-phase .phase-eyebrow .hours-inline .lbl {
+    font-family: var(--sans);
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .page-phase h1 {
+    margin-top: 36px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 68px;
+    line-height: 1.06;
+    letter-spacing: -0.008em;
+    color: var(--blue-deep);
+    max-width: 920px;
+  }
+  .page-phase h1 em { font-style: italic; color: var(--turquoise-d); font-weight: 400; }
+  .page-phase .lead-sub {
+    margin-top: 28px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 28px;
+    color: var(--blue-night);
+    letter-spacing: 0.005em;
+  }
+  .page-phase .lead-sub::before {
+    content: "—";
+    color: var(--champagne);
+    margin-right: 14px;
+  }
+  .page-phase .body-copy {
+    margin-top: 36px;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    max-width: 820px;
+  }
+  .page-phase .body-copy p + p { margin-top: 14px; }
+
+  .deliverables {
+    margin-top: 56px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 56px;
+    row-gap: 0;
+  }
+  .deliverables .group-title {
+    grid-column: 1 / -1;
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .deliverables .group-title::after {
+    content: ""; flex: 1; height: 1px;
+    background: var(--paper-line);
+  }
+  .deliverables .d {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    align-items: start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(233, 225, 207, 0.55);
+  }
+  .deliverables .d .tick {
+    margin-top: 10px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--turquoise);
+  }
+  .deliverables .d.gold .tick { background: var(--champagne); }
+  .deliverables .d .label {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.35;
+    color: var(--blue-night);
+  }
+  .deliverables .d .label em { font-style: italic; color: var(--turquoise-d); }
+  .deliverables .d .meta {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--mute);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  /* Hours badge — kept for legacy references but no longer used as absolute */
+  .hours-badge { display: none; }
+
+  /* ──────────────────  PAGE 8 · ECOSYSTEM diagram ────────────────── */
+  .ecosystem {
+    margin-top: 48px;
+    position: relative;
+    height: 720px;
+  }
+  .eco-center {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 240px; height: 240px;
+    display: grid; place-items: center;
+    z-index: 3;
+    animation: eco-pulse 4.8s ease-in-out infinite;
+  }
+  @keyframes eco-pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50%      { transform: translate(-50%, -50%) scale(1.035); }
+  }
+  .eco-center .ring1 {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid var(--turquoise);
+    opacity: 0.4;
+    animation: ring-breathe-1 4.8s ease-in-out infinite;
+  }
+  .eco-center .ring2 {
+    position: absolute; inset: -32px; border-radius: 50%;
+    border: 1px dashed rgba(0,140,140,0.28);
+    opacity: 0.5;
+    animation: ring-breathe-2 4.8s ease-in-out infinite;
+  }
+  .eco-center .ring3 {
+    position: absolute; inset: -68px; border-radius: 50%;
+    border: 1px solid rgba(200,169,106,0.28);
+    opacity: 0.7;
+    animation: ring-breathe-3 4.8s ease-in-out infinite;
+  }
+  @keyframes ring-breathe-1 {
+    0%, 100% { transform: scale(1); opacity: 0.4; }
+    50%      { transform: scale(1.06); opacity: 0.65; }
+  }
+  @keyframes ring-breathe-2 {
+    0%, 100% { transform: scale(1); opacity: 0.45; }
+    50%      { transform: scale(1.08); opacity: 0.7; }
+  }
+  @keyframes ring-breathe-3 {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50%      { transform: scale(1.1); opacity: 0.85; }
+  }
+  .eco-center .pulse-halo {
+    position: absolute;
+    inset: -100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,191,166,0.28), rgba(0,191,166,0) 60%);
+    filter: blur(4px);
+    animation: pulse-halo 4.8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes pulse-halo {
+    0%, 100% { transform: scale(0.9); opacity: 0.55; }
+    50%      { transform: scale(1.15); opacity: 1; }
+  }
+  .eco-center .book-label {
+    position: relative; z-index: 2;
+    text-align: center;
+    font-family: var(--serif);
+    color: var(--blue-deep);
+  }
+  .eco-center .book-label .tiny {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.46em;
+    text-transform: uppercase;
+    color: var(--turquoise-d);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .eco-center .book-label .lg {
+    font-size: 36px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .eco-card {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--paper-line);
+    border-radius: 4px;
+    padding: 18px 22px;
+    width: 230px;
+    backdrop-filter: blur(2px);
+    box-shadow: 0 6px 24px rgba(11, 58, 74, 0.06);
+  }
+  .eco-card .ec-eyebrow {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--turquoise-d);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .eco-card .ec-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--blue-deep);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .eco-card .ec-desc {
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--graphite-soft);
+    font-weight: 300;
+  }
+  .eco-card.pos-tl { top: 20px; left: 0; }
+  .eco-card.pos-tr { top: 20px; right: 0; }
+  .eco-card.pos-ml { top: 290px; left: 0; }
+  .eco-card.pos-mr { top: 290px; right: 0; }
+  .eco-card.pos-bl { bottom: 20px; left: 0; }
+  .eco-card.pos-br { bottom: 20px; right: 0; }
+  .eco-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .eco-svg path, .eco-svg line { stroke: var(--turquoise); stroke-width: 1; opacity: 0.32; fill: none; }
+  .eco-svg .star { fill: var(--champagne); opacity: 0.85; }
+  .eco-quote {
+    margin-top: 40px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.5;
+    color: var(--blue-deep);
+    text-align: center;
+    max-width: 820px;
+    margin-left: auto; margin-right: auto;
+    padding: 0 20px;
+  }
+  .eco-quote .em { color: var(--turquoise-d); font-style: italic; }
+
+  /* ──────────────────  PAGE 10 · LEGADO  ────────────────── */
+  .page-legacy {
+    background:
+      radial-gradient(75% 60% at 50% 40%, rgba(244, 232, 208, 0.7), transparent 70%),
+      linear-gradient(180deg, #FBF7EE 0%, #F5ECD7 100%);
+  }
+  .page-legacy .content {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 880px;
+    text-align: center;
+  }
+  .page-legacy .eyebrow-l {
+    font-family: var(--sans);
+    font-size: 14px;
+    letter-spacing: 0.46em;
+    text-transform: uppercase;
+    color: var(--turquoise-d);
+    margin-bottom: 56px;
+  }
+  .page-legacy .quote-l {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 56px;
+    line-height: 1.18;
+    letter-spacing: -0.005em;
+    color: var(--blue-deep);
+  }
+  .page-legacy .quote-l em {
+    font-style: italic;
+    color: var(--turquoise-d);
+    font-weight: 400;
+  }
+  .page-legacy .quote-l .gold-em {
+    font-style: italic;
+    color: var(--champagne);
+    font-weight: 400;
+  }
+  .page-legacy .below {
+    margin-top: 64px;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.7;
+    color: var(--graphite-soft);
+    max-width: 720px;
+    margin-left: auto; margin-right: auto;
+  }
+  .page-legacy .rule-mid {
+    margin: 48px auto;
+    width: 80px; height: 1px;
+    background: var(--champagne);
+  }
+  .page-legacy .halo-1 { width: 600px; height: 600px; top: -100px; left: -200px; }
+  .page-legacy .halo-2 { width: 500px; height: 500px; bottom: -100px; right: -150px; }
+
+  /* ──────────────────  PAGE 11 · PRICE  ────────────────── */
+  .page-price .content {
+    position: absolute;
+    top: 220px; left: var(--pad-x); right: var(--pad-x);
+  }
+  .page-price h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 64px;
+    line-height: 1.04;
+    color: var(--blue-deep);
+    margin: 0;
+  }
+  .page-price h1 em { font-style: italic; color: var(--turquoise-d); font-weight: 400; }
+  .page-price .price-intro {
+    margin-top: 28px;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    max-width: 820px;
+  }
+  .price-hero {
+    margin-top: 48px;
+    background: linear-gradient(180deg, #FCF9F0 0%, #F7EFDB 100%);
+    border: 1px solid var(--paper-line);
+    padding: 56px 64px;
+    position: relative;
+    border-radius: 2px;
+  }
+  .price-hero::before {
+    content: ""; position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--turquoise), var(--champagne));
+  }
+  .price-hero .ph-label {
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--turquoise-d);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .price-hero .ph-amount {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 124px;
+    line-height: 0.95;
+    color: var(--blue-deep);
+    letter-spacing: -0.02em;
+  }
+  .price-hero .ph-amount .cur { font-size: 64px; vertical-align: top; color: var(--turquoise-d); margin-left: 6px; font-style: italic; font-weight: 400; }
+  .price-hero .ph-desc {
+    margin-top: 12px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 24px;
+    color: var(--blue-night);
+  }
+
+  .modalities {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  .modality {
+    background: rgba(255,255,255,0.6);
+    border: 1px solid var(--paper-line);
+    padding: 32px 32px 36px;
+    position: relative;
+    border-radius: 2px;
+  }
+  .modality.featured {
+    background: rgba(0, 191, 166, 0.04);
+    border-color: var(--turquoise);
+  }
+  .modality .m-tag {
+    position: absolute;
+    top: -11px; left: 28px;
+    background: var(--ivory);
+    padding: 0 14px;
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--champagne);
+    font-weight: 500;
+  }
+  .modality.featured .m-tag { color: var(--turquoise-d); }
+  .modality .m-title {
+    font-family: var(--serif);
+    font-size: 26px;
+    color: var(--blue-deep);
+    font-weight: 400;
+    margin-bottom: 18px;
+  }
+  .modality .m-title em { font-style: italic; color: var(--turquoise-d); }
+  .modality .m-amount {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--blue-deep);
+    letter-spacing: -0.01em;
+  }
+  .modality .m-amount .cur { font-size: 28px; color: var(--turquoise-d); vertical-align: top; font-style: italic; margin-left: 4px; }
+  .modality .m-sub {
+    margin-top: 14px;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--graphite-soft);
+    line-height: 1.5;
+  }
+  .modality .m-sub strong { color: var(--blue-deep); font-weight: 500; }
+  .modality .m-meta {
+    margin-top: 16px;
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--mute);
+  }
+  .price-foot {
+    margin-top: 36px;
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--mute);
+    text-align: center;
+    font-style: italic;
+  }
+
+  /* ──────────────────  PAGE 12 · CIERRE  ────────────────── */
+  .page-close {
+    background:
+      radial-gradient(60% 50% at 50% 38%, rgba(244, 232, 208, 0.7), transparent 75%),
+      linear-gradient(180deg, #FBF8F1 0%, #F4EBD5 100%);
+  }
+  .page-close .content {
+    position: absolute;
+    top: 220px;
+    left: 0; right: 0;
+    text-align: center;
+    padding: 0 var(--pad-x);
+  }
+  .page-close .eyebrow-c {
+    font-family: var(--sans);
+    font-size: 14px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--turquoise-d);
+    margin-bottom: 48px;
+  }
+  .page-close h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 76px;
+    line-height: 1.06;
+    color: var(--blue-deep);
+    letter-spacing: -0.008em;
+    margin: 0;
+  }
+  .page-close h1 em { font-style: italic; color: var(--turquoise-d); font-weight: 400; }
+  .page-close .body-c {
+    margin-top: 56px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 30px;
+    line-height: 1.55;
+    color: var(--blue-night);
+    max-width: 720px;
+    margin-left: auto; margin-right: auto;
+  }
+  .page-close .body-c .em { font-style: italic; color: var(--turquoise-d); font-weight: 400; }
+  .page-close .closing-rule {
+    margin: 64px auto 0;
+    width: 120px; height: 1px;
+    background: var(--champagne);
+  }
+  .page-close .logo-c {
+    margin-top: 64px;
+    display: flex; flex-direction: column; align-items: center; gap: 36px;
+  }
+  .page-close .logo-c img {
+    height: 72px; width: auto;
+    opacity: 0.95;
+  }
+  .page-close .final-line {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 30px;
+    color: var(--turquoise-d);
+    letter-spacing: 0.005em;
+  }
+  .page-close .credit {
+    position: absolute;
+    bottom: 56px; left: 0; right: 0; text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  /* Constellation dots in corner of various slides */
+  .constellation {
+    position: absolute;
+    width: 200px; height: 200px;
+    pointer-events: none;
+    opacity: 0.55;
+  }
+  .constellation svg { width: 100%; height: 100%; overflow: visible; }
+  .constellation circle.dot { fill: var(--champagne); }
+  .constellation circle.dot.tq { fill: var(--turquoise); }
+  .constellation line { stroke: var(--turquoise-d); stroke-width: 0.6; opacity: 0.5; }
+
+  /* Soft floating orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: float-slow 14s ease-in-out infinite;
+  }
+  @keyframes float-slow {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-14px); }
+  }
+
+  /* Reduce motion */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .draw { transition: none !important; transform: none !important; opacity: 1 !important; }
+    .motes, .halo, .flame .glow, .flame path, .orb,
+    .eco-center, .eco-center .ring1, .eco-center .ring2, .eco-center .ring3, .eco-center .pulse-halo {
+      animation: none !important;
+    }
+    .flame path { stroke-dashoffset: 0 !important; }
+  }
+
+  /* Print / PDF — reveal & draw start hidden and only un-hide on the active
+     slide; without this every non-active page exports with invisible text. */
+  @media print {
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .draw   { transform: scaleX(1) !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<deck-stage width="1240" height="1754">
+
+  <!-- ─────────────────────────────────  PAGE 1 · COVER  ───────────────────────────────── -->
+  <section data-label="01 Portada" class="page cover">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 12%; bottom: 0; animation-delay: -2s;"></span>
+      <span class="g" style="left: 22%; bottom: 0; animation-delay: -7s; animation-duration: 22s;"></span>
+      <span style="left: 35%; bottom: 0; animation-delay: -4s; animation-duration: 26s;"></span>
+      <span style="left: 48%; bottom: 0; animation-delay: -11s;"></span>
+      <span class="g" style="left: 62%; bottom: 0; animation-delay: -15s; animation-duration: 24s;"></span>
+      <span style="left: 76%; bottom: 0; animation-delay: -8s;"></span>
+      <span class="b" style="left: 88%; bottom: 0; animation-delay: -3s; animation-duration: 28s;"></span>
+      <span class="g" style="left: 6%; bottom: 0; animation-delay: -18s;"></span>
+    </div>
+
+    <div class="logo-wrap reveal">
+      <img src="assets/soulbyte-logo.png" alt="SoulByte">
+    </div>
+
+    <div class="arc outer reveal d1" aria-hidden="true"></div>
+    <div class="arc reveal d2" aria-hidden="true"></div>
+    <div class="arc inner reveal d3" aria-hidden="true"></div>
+
+    <!-- Flame motif echoing logo 'O' -->
+    <div class="flame reveal d2" aria-hidden="true">
+      <div class="glow"></div>
+      <svg viewBox="0 0 120 200" fill="none">
+        <defs>
+          <linearGradient id="flameGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#9FD9D0"/>
+            <stop offset="60%" stop-color="#00BFA6"/>
+            <stop offset="100%" stop-color="#008C8C"/>
+          </linearGradient>
+        </defs>
+        <path d="M60 18 C 38 56, 22 88, 30 122 C 36 152, 56 168, 60 184 C 64 168, 84 152, 90 122 C 98 88, 82 56, 60 18 Z"
+              stroke="url(#flameGrad)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M60 60 C 50 78, 44 96, 50 114 C 54 128, 60 134, 60 148"
+              stroke="#00BFA6" stroke-width="1" fill="none" opacity="0.55" stroke-linecap="round"/>
+        <circle cx="60" cy="170" r="3" fill="#008C8C"/>
+      </svg>
+    </div>
+
+    <div class="center">
+      <div class="eyebrow-cover reveal d3">SoulByte · Editorial Consciente</div>
+      <h1 class="title-cover reveal d4">
+        Pack Maestro<br>
+        <span class="it">Literario</span>
+      </h1>
+      <p class="subtitle-cover reveal d5">El recorrido integral para autores y autoras que vienen a dejar huella.</p>
+    </div>
+
+    <p class="quote reveal d6">Creamos libros para la nueva conciencia.</p>
+    <div class="footer-line reveal d6" aria-hidden="true"></div>
+    <p class="footer-text reveal d6">Dossier Editorial · Edición Privada · MMXXVI</p>
+
+    <!-- Tiny constellation top-right -->
+    <div class="constellation reveal d5" style="top: 90px; right: 80px;" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <line x1="30" y1="40" x2="80" y2="60"/>
+        <line x1="80" y1="60" x2="140" y2="40"/>
+        <line x1="80" y1="60" x2="100" y2="120"/>
+        <line x1="140" y1="40" x2="170" y2="90"/>
+        <circle class="dot tq" cx="30" cy="40" r="2.5"/>
+        <circle class="dot" cx="80" cy="60" r="3"/>
+        <circle class="dot tq" cx="140" cy="40" r="2"/>
+        <circle class="dot" cx="100" cy="120" r="2.5"/>
+        <circle class="dot tq" cx="170" cy="90" r="2"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 2 · MANIFIESTO  ───────────────────────────────── -->
+  <section data-label="02 Manifiesto" class="page page-manifest">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 18%; bottom: 0; animation-delay: -3s;"></span>
+      <span class="g" style="left: 58%; bottom: 0; animation-delay: -10s; animation-duration: 24s;"></span>
+      <span style="left: 82%; bottom: 0; animation-delay: -6s;"></span>
+    </div>
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Manifiesto</span>
+    </div>
+
+    <div class="content">
+      <div class="marker reveal">— I —</div>
+      <h1 class="reveal d1">Un libro no es solo un <em>manuscrito</em></h1>
+
+      <div class="manifest-lines">
+        <p class="reveal d2">Un libro no es solo un manuscrito.</p>
+        <p class="reveal d3 lead-line">Es una semilla.</p>
+        <p class="reveal d4">Una declaración de identidad.</p>
+        <p class="reveal d5">Una puerta hacia una comunidad, una marca,</p>
+        <p class="reveal d5">una misión y una conversación más grande con el mundo.</p>
+      </div>
+
+      <div class="manifest-coda reveal d6">
+        En SoulByte no publicamos libros desde la prisa.
+        <span class="keyblue">Acompañamos voces que vienen a transformar.</span>
+      </div>
+    </div>
+
+    <div class="ornament reveal d6" aria-hidden="true"></div>
+
+    <div class="chrome-bottom reveal">
+      <span>Capítulo I</span>
+      <span class="rule"></span>
+      <span class="folio">02</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 3 · FILOSOFÍA  ───────────────────────────────── -->
+  <section data-label="03 Filosofia" class="page page-phil">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 14%; bottom: 0; animation-delay: -5s;"></span>
+      <span class="g" style="left: 72%; bottom: 0; animation-delay: -12s;"></span>
+    </div>
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Filosofía</span>
+    </div>
+
+    <div class="content">
+      <div class="eyebrow reveal" style="margin-bottom: 24px;">— II —  Nuestra Filosofía</div>
+      <h1 class="reveal d1">Libros para la <em>nueva conciencia</em></h1>
+
+      <div class="principles">
+        <div class="principle reveal d2"><div class="n">i</div><div class="text">Libros que <strong>ascienden</strong>.</div></div>
+        <div class="principle reveal d3"><div class="n">ii</div><div class="text">Libros que <strong>acompañan</strong> procesos de transformación.</div></div>
+        <div class="principle reveal d4"><div class="n">iii</div><div class="text">Libros que <strong>apoyan</strong> al mundo.</div></div>
+        <div class="principle reveal d5"><div class="n">iv</div><div class="text">Libros que despiertan, sostienen, inspiran y dejan <strong>huella</strong>.</div></div>
+        <div class="principle reveal d6"><div class="n">v</div><div class="text">Marcas que crecen con <strong>autoridad, autenticidad y coherencia</strong>.</div></div>
+      </div>
+
+      <p class="footnote reveal d6">
+        Nuestra filosofía se impregna en cada fase del proceso: en la edición, en la estética,
+        en la estrategia, en la web, en la promoción y <em>en la forma en la que acompañamos
+        al autor o autora a ocupar su lugar</em>.
+      </p>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Capítulo II</span>
+      <span class="rule"></span>
+      <span class="folio">03</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 4 · PARA QUIÉN  ───────────────────────────────── -->
+  <section data-label="04 Para quien" class="page page-who">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 20%; bottom: 0; animation-delay: -4s;"></span>
+      <span class="g" style="left: 80%; bottom: 0; animation-delay: -11s;"></span>
+    </div>
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Para Quién</span>
+    </div>
+
+    <div class="content">
+      <div class="eyebrow reveal" style="margin-bottom: 24px;">— III —  A Quién Acompañamos</div>
+      <h1 class="reveal d1">Para autores y autoras que sienten que su obra es <em>más que un libro</em></h1>
+
+      <div class="intro reveal d2">
+        <p>Este pack está pensado para personas con <span class="keyblue">trayectoria, historia, visión, metodología, experiencia vital o misión</span>. Personas que quieren tomarse en serio su obra y convertirla en una plataforma de crecimiento, autoridad, comunidad y servicio.</p>
+        <p>No es un pack para publicar rápido y desaparecer. Es un recorrido para quienes desean construir <span class="key">una presencia sólida, coherente y profundamente alineada</span> con lo que vienen a compartir.</p>
+      </div>
+
+      <div class="roster">
+        <div class="item reveal d3"><div class="dot"></div><div class="label">Autores/as con una <em>historia o mensaje transformador</em>.</div></div>
+        <div class="item reveal d3"><div class="dot"></div><div class="label">Profesionales que desean convertir su <em>conocimiento en una obra</em>.</div></div>
+        <div class="item reveal d4"><div class="dot"></div><div class="label">Terapeutas, mentores/as, divulgadores/as, consultores/as o <em>perfiles conscientes</em>.</div></div>
+        <div class="item reveal d4"><div class="dot"></div><div class="label">Personas que quieren construir <em>una marca alrededor de su libro</em>.</div></div>
+        <div class="item reveal d5" style="grid-column: 1 / -1;"><div class="dot"></div><div class="label">Voces que buscan <em>legado</em>, no solo visibilidad.</div></div>
+      </div>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Capítulo III</span>
+      <span class="rule"></span>
+      <span class="folio">04</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 5 · RECORRIDO  ───────────────────────────────── -->
+  <section data-label="05 Recorrido" class="page page-journey">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 12%; bottom: 0; animation-delay: -6s;"></span>
+      <span class="g" style="left: 88%; bottom: 0; animation-delay: -14s;"></span>
+    </div>
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>El Recorrido</span>
+    </div>
+
+    <div class="content">
+      <div class="eyebrow reveal" style="margin-bottom: 24px;">— IV —  El Recorrido Completo</div>
+      <h1 class="reveal d1">Un proceso integral: <em>obra, marca, ecosistema y expansión</em></h1>
+
+      <p class="intro reveal d2">
+        El Pack Maestro Literario acompaña al autor o autora desde la esencia del mensaje hasta la creación de una
+        obra profesional, una marca coherente, una plataforma digital y una estrategia de visibilidad con sentido.
+      </p>
+
+      <div class="journey-map">
+        <div class="journey-line reveal d2"></div>
+
+        <div class="journey-node reveal d3">
+          <div class="node"><div class="ring">I</div></div>
+          <div class="body-block">
+            <div class="hours">20 horas · Acompañamiento Premium</div>
+            <div class="phase-name">Mentoría estratégica</div>
+            <div class="phase-desc">Ordenar la esencia, la voz y el lugar que vienes a ocupar — el cimiento del proyecto.</div>
+          </div>
+        </div>
+
+        <div class="journey-node reveal d4">
+          <div class="node"><div class="ring">II</div></div>
+          <div class="body-block">
+            <div class="hours">30 horas · Producción Editorial</div>
+            <div class="phase-name">Producción editorial</div>
+            <div class="phase-desc">Convertir el manuscrito en una obra profesional, bella y memorable.</div>
+          </div>
+        </div>
+
+        <div class="journey-node reveal d5">
+          <div class="node"><div class="ring">III</div></div>
+          <div class="body-block">
+            <div class="hours">Ecosistema · Web & Comunidad</div>
+            <div class="phase-name">Ecosistema digital de autor/a</div>
+            <div class="phase-desc">Tu libro como centro de una marca viva: web, panel de lectores, embudos y servicios.</div>
+          </div>
+        </div>
+
+        <div class="journey-node reveal d6">
+          <div class="node"><div class="ring">IV</div></div>
+          <div class="body-block">
+            <div class="hours">Expansión · Marketing & PR</div>
+            <div class="phase-name">Marketing, promoción y expansión pública</div>
+            <div class="phase-desc">Visibilidad con sentido, autoridad con alma — posicionamiento nacional e internacional.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Capítulo IV</span>
+      <span class="rule"></span>
+      <span class="folio">05</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 6 · FASE I — MENTORÍA  ───────────────────────────────── -->
+  <section data-label="06 Fase I Mentoria" class="page page-phase">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 28%; bottom: 0; animation-delay: -5s;"></span>
+      <span class="g" style="left: 78%; bottom: 0; animation-delay: -12s;"></span>
+    </div>
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Fase I</span>
+    </div>
+
+    <div class="content">
+      <div class="phase-eyebrow reveal">
+        <span class="num">I</span>
+        <span>Fase Primera · Mentoría Estratégica</span>
+        <span class="hours-inline">20<span style="font-size: 20px;">h</span> <span class="lbl">Acompañamiento Premium</span></span>
+      </div>
+      <h1 class="reveal d1">La obra, la voz y el <em>lugar que vienes a ocupar</em></h1>
+
+      <p class="body-copy reveal d2">
+        <span style="color: var(--graphite);">Durante esta fase, trabajamos con el autor o autora para ordenar la esencia del proyecto: qué quiere decir, desde dónde lo dice, a quién quiere llegar y qué impacto desea generar.</span>
+      </p>
+      <p class="body-copy reveal d3" style="margin-top: 14px;">
+        No se trata solo de revisar ideas. Se trata de acompañar <span class="keyblue">una expansión interna y externa</span>: entender la obra como una pieza central dentro de un camino más grande.
+      </p>
+
+      <div class="deliverables">
+        <div class="group-title reveal d3">Trabajamos sobre</div>
+        <div class="d reveal d3"><div class="tick"></div><div class="label">Propósito profundo del libro</div></div>
+        <div class="d reveal d3"><div class="tick"></div><div class="label">Claridad del <em>mensaje central</em></div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">Posicionamiento del autor o autora</div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">Narrativa personal y profesional</div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">Identidad de <em>marca autora</em></div></div>
+        <div class="d reveal d5"><div class="tick"></div><div class="label">Público objetivo y comunidad natural</div></div>
+        <div class="d reveal d5"><div class="tick"></div><div class="label">Líneas de servicios, talleres, conferencias</div></div>
+        <div class="d reveal d5"><div class="tick"></div><div class="label">Estrategia de expansión a medio y largo plazo</div></div>
+        <div class="d gold reveal d6" style="grid-column: 1 / -1; border-bottom: none;"><div class="tick"></div><div class="label" style="color: var(--blue-deep);">Coherencia entre libro, marca, presencia pública y modelo de negocio</div></div>
+      </div>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Fase I · Mentoría</span>
+      <span class="rule"></span>
+      <span class="folio">06</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 7 · FASE II — PRODUCCIÓN  ───────────────────────────────── -->
+  <section data-label="07 Fase II Produccion" class="page page-phase">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 22%; bottom: 0; animation-delay: -7s;"></span>
+      <span class="g" style="left: 68%; bottom: 0; animation-delay: -13s;"></span>
+    </div>
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Fase II</span>
+    </div>
+
+    <div class="content">
+      <div class="phase-eyebrow reveal">
+        <span class="num">II</span>
+        <span>Fase Segunda · Producción Editorial</span>
+        <span class="hours-inline">30<span style="font-size: 20px;">h</span> <span class="lbl">Diseño &amp; Producción</span></span>
+      </div>
+      <h1 class="reveal d1">Convertir el manuscrito en una <em>obra profesional, bella y memorable</em></h1>
+
+      <p class="body-copy reveal d2">
+        La producción editorial del Pack Maestro Literario está pensada para que el libro tenga un acabado sólido, elegante y coherente con la energía del autor o autora.
+      </p>
+      <p class="body-copy reveal d3" style="margin-top: 14px;">
+        Trabajamos tanto el fondo como la forma, porque en SoulByte creemos que <span class="keyblue">la belleza también transmite verdad</span>.
+      </p>
+
+      <div class="deliverables">
+        <div class="group-title reveal d3">Incluye</div>
+
+        <div class="d reveal d3"><div class="tick"></div><div class="label">Edición y corrección profesional</div></div>
+        <div class="d reveal d3"><div class="tick"></div><div class="label">Diseño interior &amp; maquetación</div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">E-book</div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">Tapa blanda</div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">Audiolibro <em>narrado y masterizado</em></div></div>
+        <div class="d reveal d5"><div class="tick"></div><div class="label">Portada y ecosistema visual 360°</div></div>
+        <div class="d gold reveal d5"><div class="tick"></div><div class="label">Branding de autor/a <em>deluxe</em></div></div>
+        <div class="d reveal d5"><div class="tick"></div><div class="label">15–30 copias de autor</div></div>
+        <div class="d reveal d6"><div class="tick"></div><div class="label">Distribución multicanal premium</div></div>
+        <div class="d gold reveal d6"><div class="tick"></div><div class="label">Folleto deluxe para eventos</div></div>
+        <div class="d reveal d6" style="grid-column: 1 / -1; border-bottom: none;"><div class="tick"></div><div class="label">Materiales visuales de apoyo</div></div>
+      </div>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Fase II · Producción</span>
+      <span class="rule"></span>
+      <span class="folio">07</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 8 · FASE III — ECOSISTEMA  ───────────────────────────────── -->
+  <section data-label="08 Fase III Ecosistema" class="page page-phase">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 8%; bottom: 0; animation-delay: -2s;"></span>
+      <span class="g" style="left: 32%; bottom: 0; animation-delay: -9s;"></span>
+      <span style="left: 56%; bottom: 0; animation-delay: -14s; animation-duration: 26s;"></span>
+      <span class="g" style="left: 90%; bottom: 0; animation-delay: -5s;"></span>
+    </div>
+
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Fase III</span>
+    </div>
+
+    <div class="content" style="top: 200px;">
+      <div class="phase-eyebrow reveal">
+        <span class="num">III</span>
+        <span>Fase Tercera · Ecosistema Digital</span>
+      </div>
+      <h1 class="reveal d1" style="font-size: 60px;">Tu libro como centro de una <em>marca viva</em></h1>
+      <p class="lead-sub reveal d2" style="font-size: 24px;">Página web, panel de lectores, embudos y servicios de marca</p>
+
+      <!-- Ecosystem diagram -->
+      <div class="ecosystem">
+        <svg class="eco-svg" viewBox="0 0 980 720" preserveAspectRatio="none" aria-hidden="true">
+          <!-- connecting lines from center -->
+          <line x1="490" y1="360" x2="170" y2="85"/>
+          <line x1="490" y1="360" x2="810" y2="85"/>
+          <line x1="490" y1="360" x2="140" y2="350"/>
+          <line x1="490" y1="360" x2="840" y2="350"/>
+          <line x1="490" y1="360" x2="220" y2="640"/>
+          <line x1="490" y1="360" x2="760" y2="640"/>
+          <!-- tiny stars -->
+          <circle class="star" cx="330" cy="220" r="1.6"/>
+          <circle class="star" cx="650" cy="200" r="1.6"/>
+          <circle class="star" cx="280" cy="500" r="1.4"/>
+          <circle class="star" cx="700" cy="490" r="1.4"/>
+          <circle class="star" cx="490" cy="120" r="1.8"/>
+        </svg>
+
+        <div class="eco-center" aria-hidden="false">
+          <div class="pulse-halo"></div>
+          <div class="ring1"></div>
+          <div class="ring2"></div>
+          <div class="ring3"></div>
+          <div class="book-label">
+            <span class="tiny">El Libro</span>
+            <div class="lg">Centro<br>de la marca</div>
+          </div>
+        </div>
+
+        <div class="eco-card pos-tl reveal d3">
+          <div class="ec-eyebrow">Web · Casa Digital</div>
+          <div class="ec-title">Página principal de autor/a</div>
+          <div class="ec-desc">Biografía estratégica, presencia y narrativa.</div>
+        </div>
+        <div class="eco-card pos-tr reveal d3">
+          <div class="ec-eyebrow">Libro</div>
+          <div class="ec-title">Página específica del libro</div>
+          <div class="ec-desc">Botones de compra, reseñas y llamadas a la acción.</div>
+        </div>
+        <div class="eco-card pos-ml reveal d4">
+          <div class="ec-eyebrow">Servicios</div>
+          <div class="ec-title">Talleres, mentorías y experiencias</div>
+          <div class="ec-desc">Líneas vinculadas a la marca personal del autor/a.</div>
+        </div>
+        <div class="eco-card pos-mr reveal d4">
+          <div class="ec-eyebrow">Lectores</div>
+          <div class="ec-title">Panel y área de lectores</div>
+          <div class="ec-desc">Recursos descargables, comunidad y newsletter.</div>
+        </div>
+        <div class="eco-card pos-bl reveal d5">
+          <div class="ec-eyebrow">Embudos</div>
+          <div class="ec-title">Captación &amp; conversión</div>
+          <div class="ec-desc">Formularios, embudos para libro y servicios.</div>
+        </div>
+        <div class="eco-card pos-br reveal d5">
+          <div class="ec-eyebrow">Prueba Social</div>
+          <div class="ec-title">Medios, reseñas y agenda</div>
+          <div class="ec-desc">Testimonios, prensa y eventos del autor/a.</div>
+        </div>
+      </div>
+
+      <div class="eco-quote reveal d6">
+        El libro se convierte en una <span class="em">llave de entrada</span>. La web, en el espacio donde la relación continúa.
+        El ecosistema digital, en la <span class="em">base desde la que la marca puede crecer</span>.
+      </div>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Fase III · Ecosistema</span>
+      <span class="rule"></span>
+      <span class="folio">08</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 9 · FASE IV — MARKETING  ───────────────────────────────── -->
+  <section data-label="09 Fase IV Expansion" class="page page-phase">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 18%; bottom: 0; animation-delay: -4s;"></span>
+      <span class="g" style="left: 62%; bottom: 0; animation-delay: -11s;"></span>
+      <span style="left: 86%; bottom: 0; animation-delay: -16s;"></span>
+    </div>
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Fase IV</span>
+    </div>
+
+    <div class="content">
+      <div class="phase-eyebrow reveal">
+        <span class="num">IV</span>
+        <span>Fase Cuarta · Marketing &amp; Expansión Pública</span>
+      </div>
+      <h1 class="reveal d1">Visibilidad con sentido, <em>autoridad con alma</em></h1>
+
+      <p class="body-copy reveal d2">
+        Una vez que la obra y el ecosistema están preparados, activamos la fase de expansión.
+      </p>
+      <p class="body-copy reveal d2" style="margin-top: 10px;">
+        En SoulByte no creemos en promocionar por promocionar. <span class="keyblue">Creemos en colocar cada obra en los espacios donde su mensaje puede resonar con más fuerza.</span>
+      </p>
+
+      <div class="deliverables">
+        <div class="group-title reveal d3">Estrategia de expansión</div>
+
+        <div class="d reveal d3"><div class="tick"></div>
+          <div>
+            <div class="label">Amazon Ads</div>
+            <div class="meta">Inversión incluida entre 200€ y 400€</div>
+          </div>
+        </div>
+        <div class="d reveal d3"><div class="tick"></div><div class="label">Página A+ &amp; optimización continua de ficha</div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">Soporte en redes sociales <em>multilingüe</em></div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">Gestión reforzada de reseñas</div></div>
+        <div class="d gold reveal d4"><div class="tick"></div><div class="label">PR &amp; Networking VIP</div></div>
+        <div class="d reveal d4"><div class="tick"></div><div class="label">Campaña a gran escala</div></div>
+        <div class="d reveal d5"><div class="tick"></div><div class="label">Acceso y preparación para eventos</div></div>
+        <div class="d reveal d5"><div class="tick"></div><div class="label">Relaciones públicas estratégicas</div></div>
+        <div class="d reveal d5"><div class="tick"></div><div class="label">Conexiones con <em>influencers, medios y perfiles afines</em></div></div>
+        <div class="d reveal d6"><div class="tick"></div><div class="label">Gestión de posibles entrevistas en medios alineados</div></div>
+        <div class="d gold reveal d6"><div class="tick"></div><div class="label">Posicionamiento <em>nacional e internacional</em></div></div>
+        <div class="d reveal d6"><div class="tick"></div><div class="label">Soporte continuo post-lanzamiento</div></div>
+      </div>
+
+      <p class="reveal d6" style="margin-top: 36px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 18px; line-height: 1.6; color: var(--graphite-soft); border-left: 1px solid var(--champagne); padding-left: 22px; max-width: 880px;">
+        No se garantiza la aparición en un medio concreto, porque cada plataforma tiene sus propios criterios editoriales,
+        pero sí se trabaja de forma activa la presentación profesional del proyecto, la búsqueda de oportunidades y la
+        conexión con espacios alineados.
+      </p>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Fase IV · Expansión</span>
+      <span class="rule"></span>
+      <span class="folio">09</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 10 · INVERSIÓN EN LEGADO  ───────────────────────────────── -->
+  <section data-label="10 Legado" class="page page-legacy">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 16%; bottom: 0; animation-delay: -3s;"></span>
+      <span class="g" style="left: 44%; bottom: 0; animation-delay: -8s; animation-duration: 24s;"></span>
+      <span style="left: 72%; bottom: 0; animation-delay: -12s;"></span>
+      <span class="g" style="left: 88%; bottom: 0; animation-delay: -17s;"></span>
+    </div>
+    <div class="halo halo-1 reveal" aria-hidden="true"></div>
+    <div class="halo gold halo-2 reveal" aria-hidden="true"></div>
+
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Inversión en Legado</span>
+    </div>
+
+    <div class="content">
+      <div class="eyebrow-l reveal d1">— V —  Inversión en Legado</div>
+      <div class="quote-l reveal d2">
+        Para muchos autores y autoras, este proceso marca <em>un antes y un después</em>.
+      </div>
+      <div class="rule-mid reveal d3"></div>
+      <div class="below reveal d4">
+        No solo porque publican un libro,<br>
+        sino porque empiezan a habitar <span class="key">una nueva identidad</span>:
+        la de alguien que se atreve a compartir su voz con el mundo
+        de forma <span style="color: var(--blue-deep); font-weight: 500;">profesional, consciente y sostenida</span>.
+      </div>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Capítulo V</span>
+      <span class="rule"></span>
+      <span class="folio">10</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 11 · PRECIO  ───────────────────────────────── -->
+  <section data-label="11 Inversion" class="page page-price">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 14%; bottom: 0; animation-delay: -5s;"></span>
+      <span class="g" style="left: 76%; bottom: 0; animation-delay: -11s;"></span>
+    </div>
+    <div class="chrome-top reveal">
+      <div class="brand"><span class="mark"></span><span>SoulByte · Pack Maestro Literario</span></div>
+      <span>Inversión</span>
+    </div>
+
+    <div class="content">
+      <div class="eyebrow reveal" style="margin-bottom: 24px;">— VI —  Inversión &amp; Modalidades</div>
+      <h1 class="reveal d1">Inversión del <em>Pack Maestro Literario</em></h1>
+
+      <p class="price-intro reveal d2">
+        Esta inversión incluye el <span style="color: var(--blue-deep); font-weight: 500;">recorrido completo</span> de acompañamiento, producción editorial,
+        ecosistema digital, marketing, promoción, relaciones públicas y soporte estratégico descrito en este pack.
+      </p>
+
+      <div class="price-hero reveal d3">
+        <div class="ph-label">Inversión Principal</div>
+        <div class="ph-amount">6.900<span class="cur">€</span></div>
+        <div class="ph-desc">Una obra · una marca · una plataforma · un legado.</div>
+      </div>
+
+      <div class="modalities">
+        <div class="modality featured reveal d4">
+          <span class="m-tag">Recomendado · 10% Descuento</span>
+          <div class="m-title">Pago único <em>con descuento</em></div>
+          <div class="m-amount">6.210<span class="cur">€</span></div>
+          <div class="m-sub">Ahorro aplicado: <strong>690€</strong>.<br>Acceso inmediato al recorrido completo.</div>
+          <div class="m-meta">Pago único · IVA incluido</div>
+        </div>
+
+        <div class="modality reveal d5">
+          <span class="m-tag">Pago Fraccionado</span>
+          <div class="m-title">3 pagos de <em>2.300€</em></div>
+          <div class="m-amount">2.300<span class="cur">€</span><span style="font-family: var(--sans); font-size: 22px; color: var(--mute); font-weight: 300; margin-left: 8px; vertical-align: middle;">×3</span></div>
+          <div class="m-sub">Total: <strong>6.900€</strong>.<br>Comodidad financiera sin comprometer el acompañamiento.</div>
+          <div class="m-meta">Pagos mensuales · IVA incluido</div>
+        </div>
+      </div>
+
+      <p class="price-foot reveal d6">
+        Toda inversión incluye el acompañamiento humano y estratégico de SoulByte de principio a fin.
+      </p>
+    </div>
+
+    <div class="chrome-bottom reveal">
+      <span>Capítulo VI</span>
+      <span class="rule"></span>
+      <span class="folio">11</span>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────  PAGE 12 · CIERRE  ───────────────────────────────── -->
+  <section data-label="12 Cierre" class="page page-close">
+    <div class="motes" aria-hidden="true">
+      <span style="left: 10%; bottom: 0; animation-delay: -2s;"></span>
+      <span class="g" style="left: 30%; bottom: 0; animation-delay: -7s;"></span>
+      <span style="left: 52%; bottom: 0; animation-delay: -11s;"></span>
+      <span class="g" style="left: 74%; bottom: 0; animation-delay: -14s;"></span>
+      <span style="left: 92%; bottom: 0; animation-delay: -5s;"></span>
+    </div>
+
+    <div class="halo" style="width: 700px; height: 700px; top: -160px; left: 50%; transform: translateX(-50%);" aria-hidden="true"></div>
+
+    <!-- Subtle constellation top -->
+    <div class="constellation reveal d1" style="top: 140px; left: 50%; transform: translateX(-50%); width: 360px; height: 140px; opacity: 0.45;" aria-hidden="true">
+      <svg viewBox="0 0 360 140">
+        <line x1="30" y1="60" x2="100" y2="40"/>
+        <line x1="100" y1="40" x2="180" y2="70"/>
+        <line x1="180" y1="70" x2="260" y2="40"/>
+        <line x1="260" y1="40" x2="330" y2="60"/>
+        <line x1="180" y1="70" x2="180" y2="110"/>
+        <circle class="dot tq" cx="30" cy="60" r="2"/>
+        <circle class="dot" cx="100" cy="40" r="2.5"/>
+        <circle class="dot tq" cx="180" cy="70" r="3"/>
+        <circle class="dot" cx="260" cy="40" r="2.5"/>
+        <circle class="dot tq" cx="330" cy="60" r="2"/>
+        <circle class="dot" cx="180" cy="110" r="2"/>
+      </svg>
+    </div>
+
+    <div class="content">
+      <div class="eyebrow-c reveal d1">— Cierre —</div>
+      <h1 class="reveal d2">SoulByte no solo <em>publica libros</em></h1>
+      <div class="body-c reveal d3">
+        Construimos ecosistemas para <span class="em">voces que vienen a transformar</span>.
+      </div>
+      <div class="body-c reveal d4" style="margin-top: 28px; font-size: 22px;">
+        Creemos en libros que <span style="color: var(--turquoise-d); font-style: italic;">ascienden</span>.
+        En marcas que crecen con <span style="color: var(--blue-deep); font-style: italic;">coherencia</span>.
+        En autores y autoras que no buscan solo visibilidad,
+        sino <span style="color: var(--champagne); font-style: italic;">verdad</span>.
+        En obras que no solo venden, sino que <span style="color: var(--turquoise-d); font-style: italic;">acompañan, despiertan y dejan huella</span>.
+      </div>
+
+      <div class="closing-rule reveal d5"></div>
+
+      <div class="logo-c">
+        <img class="reveal d5" src="assets/soulbyte-logo.png" alt="SoulByte">
+        <div class="final-line reveal d6">Libros para la nueva conciencia.</div>
+      </div>
+    </div>
+
+    <div class="credit reveal">Pack Maestro Literario · SoulByte · Edición Privada</div>
+  </section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+
+</body>
+</html>
